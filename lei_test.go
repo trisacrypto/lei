@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/trisacrypto/lei"
+	"go.trisa.dev/lei"
 )
 
 func TestMod97(t *testing.T) {

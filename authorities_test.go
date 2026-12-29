@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/trisacrypto/lei"
+	"go.trisa.dev/lei"
 )
 
 func TestRAIndex(t *testing.T) {
@@ -38,5 +38,22 @@ func TestRAIndex(t *testing.T) {
 
 func TestRegistrationAuthoritiesAreSorted(t *testing.T) {
 	authorities := lei.RegistrationAuthorities()
-	require.True(t, sort.StringsAreSorted(authorities), "the registration authories must be sorted")
+	require.True(t, sort.StringsAreSorted(authorities), "the registration authorities must be sorted")
+}
+
+func TestRAOutOfRange(t *testing.T) {
+	// Inputs that sort after the last code are searched to an index past the list.
+	for _, input := range []string{"RB000001", "ZZ"} {
+		t.Run(input, func(t *testing.T) {
+			ra, err := lei.NewRA(input)
+			require.ErrorIs(t, err, lei.ErrUnknownRA, "a code after the end of the list must be unknown")
+			require.Equal(t, "UNKNOWN", ra.String(), "an unknown RA must not index past the list")
+			require.ErrorIs(t, lei.CheckRA(input), lei.ErrUnknownRA, "CheckRA must reject a code after the end of the list")
+		})
+	}
+
+	t.Run("Index", func(t *testing.T) {
+		ra := lei.RegistrationAuthority(len(lei.RegistrationAuthorities()))
+		require.Equal(t, "UNKNOWN", ra.String(), "the index equal to the list length is out of range")
+	})
 }
