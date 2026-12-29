@@ -24,6 +24,10 @@ func main() {
     err = lei.LEI("2594007X#ACKNMUAW223").Check()
     // errors.Is(err, lei.ErrInvalidChar) == true
 
+    // The last two characters must be digits, even if the checksum is correct
+    err = lei.LEI("2594007XIACKNMUAW2C4").Check()
+    // errors.Is(err, lei.ErrInvalidChar) == true
+
     // Check that a RegistrationAuthority is valid
     err = lei.CheckRA("RA777777")
     // err == nil

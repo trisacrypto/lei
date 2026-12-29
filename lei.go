@@ -28,9 +28,10 @@ func Parse(s string) (LEI, error) {
 }
 
 // Check if the LEI is valid. Returns ErrInvalidLength if the LEI is not 20 characters,
-// returns ErrInvalidChar if any incorrect characters are in the LEI, returns
-// ErrInvalidChecksum if the Mod97 checksum is incorrect. Returns nil if the LEI is a
-// valid LEI with a valid checksum.
+// returns ErrInvalidChar if any incorrect characters are in the LEI or if either of the
+// last two characters (the check digits) is not a digit, and returns ErrInvalidChecksum
+// if the Mod97 checksum is incorrect. Returns nil if the LEI is a valid LEI with a
+// valid checksum.
 func (s LEI) Check() error {
 	if len(s) != 20 {
 		return InvalidLength(len(s))
@@ -39,6 +40,14 @@ func (s LEI) Check() error {
 	checksum, err := Mod97(string(s))
 	if err != nil {
 		return err
+	}
+
+	// ISO 17442 requires the last two characters to be check digits. Mod97 has
+	// already rejected non-ASCII input, so each byte is one character.
+	for i := len(s) - 2; i < len(s); i++ {
+		if c := rune(s[i]); c < char0 || c > char9 {
+			return InvalidChar(i, c)
+		}
 	}
 
 	if checksum != 1 {
