@@ -69,6 +69,31 @@ func TestMalformed(t *testing.T) {
 	}
 }
 
+func TestCheckDigits(t *testing.T) {
+	// Each LEI has a correct checksum, so only the check digits can reject it.
+	testCases := []struct {
+		name  string
+		input string
+		err   string
+	}{
+		{"letter first", "2594007XIACKNMUAW2C4", "invalid character at position 18: C"},
+		{"letter second", "2594007XIACKNMUAW20R", "invalid character at position 19: R"},
+		{"both letters", "2594007XIACKNMUAW2BY", "invalid character at position 18: B"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			checksum, err := lei.Mod97(tc.input)
+			require.NoError(t, err, "the test LEI should only contain valid characters")
+			require.Equal(t, uint32(1), checksum, "the test LEI should have a correct checksum")
+
+			_, err = lei.Parse(tc.input)
+			require.ErrorIs(t, err, lei.ErrInvalidChar, "a letter check digit should be an invalid character")
+			require.EqualError(t, err, tc.err, "the error should locate the first letter check digit")
+		})
+	}
+}
+
 func TestRandom(t *testing.T) {
 	made := make(map[lei.LEI]struct{})
 	for i := 0; i < 100; i++ {
