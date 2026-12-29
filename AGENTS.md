@@ -3,7 +3,7 @@
 - A Go module, `go.trisa.dev/lei`, for working with Legal Entity Identifiers (LEIs) as defined in ISO 17442-1:2020. It is a port of the [leim](https://gitlab.com/21analytics/lei) Rust library.
 - The code is hosted at `github.com/trisacrypto/lei`; `go.trisa.dev/lei` is its vanity import path.
 - Language: Go 1.27+ (see `go.mod` for the exact version; CI uses the latest stable release).
-- Layout: a single root package, `lei`. `lei.go` holds LEI parsing, the Mod97 checksum (ISO 7064), and random LEI generation. `authorities.go` holds the GLEIF Registration Authority lookups and code list. `errors.go` holds the errors.
+- Layout: a single root package, `lei`. `lei.go` holds LEI parsing, the Mod97 checksum (ISO 7064), and random LEI generation. `authorities.go` holds the GLEIF Registration Authority lookups, and `authorities.gen.go` the generated code list. `errors.go` holds the errors. `internal/refresh` is the command that generates the list.
 - `lei.Random` is for tests only; it is not cryptographically secure.
 
 ## Commands
@@ -12,10 +12,11 @@
 - Lint & format: `staticcheck ./...` and `gofmt -s -w .`
 - Build: `go build ./...`
 - Tidy modules: `go mod tidy`
+- Refresh the GLEIF Registration Authorities list: `go generate .`, which needs network access. Commit the changed `authorities.gen.go`; CI fails if it is out of date.
 - Spellcheck: `cspell .`, or `npx cspell <files>` to check only the files you changed.
 - Vulnerability scan: `go run golang.org/x/vuln/cmd/govulncheck@latest ./...`
 - Lint workflows: `actionlint .github/workflows/*.yaml`
-- CI is defined in `.github/workflows` and runs `staticcheck ./...` and the tests with the race detector and coverage.
+- CI is defined in `.github/workflows` and runs `staticcheck ./...`, the tests with the race detector and coverage, and a check that `authorities.gen.go` is current.
 
 ## Go Conventions
 
@@ -26,10 +27,10 @@
 
 ## Registration Authorities
 
-- The code list in `authorities.go` is maintained by hand from the [GLEIF Registration Authorities List](https://www.gleif.org/en/about-lei/code-lists/gleif-registration-authorities-list). There is no generator.
-- The array must stay sorted, because `NewRA` uses a binary search.
-- A `RegistrationAuthority` is an index into the array, so adding or removing a code changes the values after it. Don't persist or compare the numeric values across versions; use the string.
-- When you update the list, also update the array length, the length in `RegistrationAuthorities`, and the source URL in the comment above the array.
+- `authorities.gen.go` is generated from the [GLEIF Registration Authorities List](https://www.gleif.org/en/about-lei/code-lists/gleif-registration-authorities-list). Don't edit it by hand: run `go generate .` and commit the result.
+- To change how the file is written, change `internal/refresh`, then regenerate it.
+- The list is sorted, because `NewRA` uses a binary search.
+- A `RegistrationAuthority` is an index into the list, so adding or removing a code changes the values after it. Don't persist or compare the numeric values across versions; use the string.
 
 ## Testing Rules
 
