@@ -2,6 +2,7 @@ package lei_test
 
 import (
 	"errors"
+	"regexp"
 	"sort"
 	"testing"
 
@@ -39,6 +40,32 @@ func TestRAIndex(t *testing.T) {
 func TestRegistrationAuthoritiesAreSorted(t *testing.T) {
 	authorities := lei.RegistrationAuthorities()
 	require.True(t, sort.StringsAreSorted(authorities), "the registration authorities must be sorted")
+}
+
+// TestRegistrationAuthorityDataset checks the generated list, to catch a corrupt
+// or truncated refresh before the lookups rely on it.
+func TestRegistrationAuthorityDataset(t *testing.T) {
+	authorities := lei.RegistrationAuthorities()
+	require.Greater(t, len(authorities), 1000, "the GLEIF list should have more than a thousand codes")
+
+	format := regexp.MustCompile(`^RA[0-9]{6}$`)
+	seen := make(map[string]struct{}, len(authorities))
+	for i, code := range authorities {
+		require.Regexp(t, format, code, "every code should have the RA000000 format")
+		require.NotContains(t, seen, code, "the list should not contain duplicates")
+		seen[code] = struct{}{}
+
+		ra, err := lei.NewRA(code)
+		require.NoError(t, err, "every listed code should be found")
+		require.Equal(t, lei.RegistrationAuthority(i), ra, "a code should map to its position in the list")
+	}
+}
+
+func TestRegistrationAuthoritiesAreCopied(t *testing.T) {
+	authorities := lei.RegistrationAuthorities()
+	first := authorities[0]
+	authorities[0] = "changed"
+	require.Equal(t, first, lei.RegistrationAuthorities()[0], "callers should not be able to change the list")
 }
 
 func TestRAOutOfRange(t *testing.T) {
