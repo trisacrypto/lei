@@ -14,16 +14,18 @@ jobs:
     name: Go Lint
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
       - name: Set up Go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v7
         with:
-          go-version: 1.20.x
+          go-version: stable
+          check-latest: true
+          cache-dependency-path: go.sum
 
       - name: Install Staticcheck
-        run: go install honnef.co/go/tools/cmd/staticcheck@v0.4.3
-
-      - name: Checkout Code
-        uses: actions/checkout@v3
+        run: go install honnef.co/go/tools/cmd/staticcheck@latest
 
       - name: Lint Go Code
         run: staticcheck ./...
@@ -34,31 +36,25 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        go-version: [1.19.x, 1.20.x]
+        go-version: [stable]
     env:
       GOPATH: ${{ github.workspace }}/go
       GOBIN: ${{ github.workspace }}/go/bin
     defaults:
       run:
-        working-directory: ${{ env.GOPATH }}/src/github.com/trisacrypto/lei
+        working-directory: ${{ env.GOPATH }}/src/go.trisa.dev/lei
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        with:
+          path: ${{ env.GOPATH }}/src/go.trisa.dev/lei
+
       - name: Set up Go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go-version }}
-
-      - name: Cache Speedup
-        uses: actions/cache@v3
-        with:
-          path: ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
-
-      - name: Checkout Code
-        uses: actions/checkout@v3
-        with:
-          path: ${{ env.GOPATH }}/src/github.com/trisacrypto/lei
+          check-latest: true
+          cache-dependency-path: ${{ env.GOPATH }}/src/go.trisa.dev/lei/go.sum
 
       - name: Install Dependencies
         run: |

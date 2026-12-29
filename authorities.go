@@ -26,7 +26,8 @@ func NewRA(ra string) (authority RegistrationAuthority, err error) {
 		}
 	}
 
-	if authority < 0 || authority > numAuthorities {
+	if authority < 0 || authority >= numAuthorities {
+		authority = -1
 		err = UnknownRA(ra)
 	}
 
@@ -40,7 +41,7 @@ func CheckRA(ra string) error {
 }
 
 func (r RegistrationAuthority) String() string {
-	if r < 0 || r > numAuthorities {
+	if r < 0 || r >= numAuthorities {
 		return "UNKNOWN"
 	}
 	return registrationAuthorities[r]
