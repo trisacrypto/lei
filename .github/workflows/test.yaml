@@ -30,6 +30,31 @@ jobs:
       - name: Lint Go Code
         run: staticcheck ./...
 
+  generated:
+    name: Generated Code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          check-latest: true
+          cache-dependency-path: go.sum
+
+      - name: Refresh Registration Authorities
+        run: go generate .
+
+      - name: Check Generated Code Is Current
+        run: |
+          if [ -n "$(git status --porcelain -- authorities.gen.go)" ]; then
+            git --no-pager diff -- authorities.gen.go
+            echo "authorities.gen.go is out of date with the GLEIF Registration Authorities List. Run go generate . and commit the result." >&2
+            exit 1
+          fi
+
   test:
     name: Go Test
     runs-on: ubuntu-latest

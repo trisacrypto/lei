@@ -46,6 +46,20 @@ Add the `lei` dependency to your `go.mod`:
 $ go get go.trisa.dev/lei
 ```
 
+## Registration Authorities
+
+`NewRA` and `CheckRA` check codes against the [GLEIF Registration Authorities List](https://www.gleif.org/en/about-lei/code-lists/gleif-registration-authorities-list). The list is compiled into the library, so an authority that GLEIF adds later is unknown until you upgrade to a release that has it.
+
+A `RegistrationAuthority` is a position in the list, so its numeric value can change between releases. Store the code from `String()` instead.
+
+To refresh the list in [`authorities.gen.go`](authorities.gen.go), run this from the root of the repository. It needs network access:
+
+```
+$ go generate .
+```
+
+CI fails if the committed file is out of date with GLEIF's list.
+
 
 ## License
 

@@ -1,0 +1,6 @@
+﻿"Registration Authority Code","Country","Country Code","Jurisdiction (country or region)","International name of Register","Local name of Register","International name of organization responsible for the Register","Local name of organization responsible for the Register","Website","Comments"
+"RA000553","Example Country","DE","Example Country","Example Register","Example Register","Example Authority","Example Authority","https://www.handelsregister.de","-"
+"RA000001","Afghanistan","AF","Afghanistan","Register","Register","Org","Org","https://example.org","-"
+"RA777777","","","","","","","","","to be used for 'Public Legal Documents'
+for General Government Entities and International Organizations"
+"RA000553","Example Country","DE","Example Country","Example Register","Example Register","Example Authority","Example Authority","https://www.handelsregister.de","-"
